@@ -1,0 +1,8 @@
+{
+  "name": "moneytrail-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds money-laundering patterns in mobile-banking transactions and explains every alert.",
+  "scripts": { "test": "node --test tests/engine.test.js tests/report.test.js" },
+  "engines": { "node": ">=18" }
+}

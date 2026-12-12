@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoneyTrail AI · follow the money, explain every alert</title>
+<meta name="description" content="Finds money-laundering patterns in mobile-banking transactions and explains every alert with the transactions behind it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' rx='4' fill='%23f2e8d5' stroke='%23181410' stroke-width='3'/><path d='M8 22 L14 12 L19 18 L24 9' fill='none' stroke='%23c2361f' stroke-width='3'/></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <div class="stamp" aria-hidden="true">MT</div>
+    <div>
+      <h1>MoneyTrail <span>AI</span></h1>
+      <p class="tag">Follow the money. Explain every alert. <span lang="bn">টাকার পথ ধরে খুঁজুন।</span></p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn red" id="btnDemo" type="button">Load demo data</button>
+    <label class="btn" for="file">Upload CSV</label>
+    <input id="file" type="file" accept=".csv,text/csv" class="sr">
+    <button class="btn ghost" id="btnSample" type="button">Sample CSV</button>
+  </div>
+</header>
+
+<main id="main">
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="intro" class="intro card">
+    <h2>A case desk for mobile-banking fraud analysts</h2>
+    <p>Mobile wallets move money fast, and that speed is what launderers use: money is split, passed through hired "mule" accounts and moved on within minutes. Analysts at mobile financial services have to find these patterns among thousands of ordinary payments.</p>
+    <ol class="steps">
+      <li><b>Load</b> transactions: the synthetic demo set, or your own CSV with <code>from, to, amount, time</code>.</li>
+      <li><b>Detect</b>: a graph engine looks for 5 laundering patterns and opens a case for each, with the exact transactions behind it.</li>
+      <li><b>Explain</b>: every case gets a rule-based reason in English and Bangla, and Gemini can draft an investigation note whose citations are checked.</li>
+      <li><b>Review</b>: the analyst confirms or dismisses each case and exports the result. The tool flags leads, a person decides.</li>
+    </ol>
+    <p class="small">Detection runs entirely in your browser. Only when you press "Draft AI note" is that one case's transactions sent to Google Gemini.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="stats" id="stats"></div>
+    <div id="evalBox"></div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-cases" aria-controls="view-cases" aria-selected="true">Cases</button>
+      <button role="tab" id="tab-accounts" aria-controls="view-accounts" aria-selected="false" tabindex="-1">Accounts</button>
+      <button role="tab" id="tab-rules" aria-controls="view-rules" aria-selected="false" tabindex="-1">Rules</button>
+    </nav>
+
+    <section id="view-cases" role="tabpanel" aria-labelledby="tab-cases" class="cases">
+      <aside class="caselist card">
+        <div class="filters">
+          <label for="fType">Pattern</label>
+          <select id="fType"><option value="">All</option></select>
+          <label for="fStatus">Status</label>
+          <select id="fStatus"><option value="">All</option><option value="open">Open</option><option value="confirmed">Confirmed</option><option value="dismissed">Dismissed</option></select>
+        </div>
+        <ul id="caseList" class="list"></ul>
+        <div class="exports">
+          <button class="btn small" id="btnExport" type="button">Export review (CSV)</button>
+          <button class="btn small ghost" id="btnPrint" type="button">Print report</button>
+        </div>
+      </aside>
+      <article id="caseView" class="caseview card" tabindex="-1"></article>
+    </section>
+
+    <section id="view-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden>
+      <div class="card"><h2>Accounts by risk</h2><p class="small">Score: the account's own alerts count fully, alerts it only took part in count half. Capped at 100.</p><div class="scroll"><table id="acctTable"></table></div></div>
+    </section>
+
+    <section id="view-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <div class="card">
+        <h2>Detection rules</h2>
+        <p class="small">All thresholds are editable. The defaults are demo values, not official regulatory limits. Change one and press Re-run.</p>
+        <form id="rulesForm" class="rules"></form>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>MoneyTrail AI</b> · Team Double Trouble · TechArenaX Vibe Coding Challenge S01 · Theme 3: Power Everyday Business (Personal Finance &amp; Smart Commerce)</p>
+  <p class="small">Demo data is synthetic: no real people or accounts. Alerts are leads for human review, not proof of a crime. AI notes can be wrong; every citation is checked and unverified findings are marked.</p>
+</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
