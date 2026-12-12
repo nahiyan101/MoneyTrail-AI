@@ -69,3 +69,12 @@ data/sample-transactions.csv
 - **Google Gemini API** (gemini-2.5-flash, falling back to gemini-flash-latest): drafts the investigation notes inside the app.
 
 No third-party JavaScript libraries. Fonts: Archivo, IBM Plex Mono and Hind Siliguri from Google Fonts (SIL Open Font License).
+
+## Security checks
+- No API key in the repository: Gemini is called only from `api/report.js`, which reads `GEMINI_API_KEY` from the server environment.
+- Uploaded CSV values are always inserted as text, never as HTML (tested with a script-injection CSV).
+- Exported CSV cells that start with `= + - @` are escaped so spreadsheet apps don't run them as formulas.
+- The AI endpoint accepts only POST, at most 80 transactions per case, trims every field, and limits each visitor to 8 requests a minute.
+- AI output is parsed as JSON and every cited transaction is checked against the case; nothing from the AI is trusted as HTML.
+- `vercel.json` sets a strict Content Security Policy (scripts only from this site), plus `nosniff`, referrer and permissions headers.
+- Uploads are capped at 5 MB and 20,000 rows.
