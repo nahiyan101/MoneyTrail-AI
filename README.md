@@ -66,7 +66,7 @@ data/sample-transactions.csv
 
 ## AI tools used
 - **Claude (Anthropic)**, Claude Code / Claude app: planning, writing the code, tests and documentation.
-- **Google Gemini API** (gemini-2.5-flash, falling back to gemini-flash-latest): drafts the investigation notes inside the app.
+- **Google Gemini API** (gemini-3-flash-preview, with fallbacks): drafts the investigation notes inside the app.
 
 No third-party JavaScript libraries. Fonts: Archivo, IBM Plex Mono and Hind Siliguri from Google Fonts (SIL Open Font License).
 

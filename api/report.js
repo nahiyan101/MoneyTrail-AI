@@ -2,7 +2,7 @@
    The API key stays on the server (GEMINI_API_KEY). The browser never sees it. */
 'use strict';
 
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean);
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean);
 const MAX_TX = 80;
 const hits = new Map();          // best-effort rate limit per IP (resets when the function restarts)
 
@@ -42,7 +42,7 @@ function prompt({ lang, kase, txs }) {
 async function callGemini(text, key) {
   let lastErr = 'no model available';
   for (const model of MODELS) {
-    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 18000);
     const gen = { temperature: 0.2, responseMimeType: 'application/json' };
     if (/2\.5-flash/.test(model)) gen.thinkingConfig = { thinkingBudget: 0 };   // faster answers
     let r;
@@ -53,9 +53,10 @@ async function callGemini(text, key) {
       body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text }] }], generationConfig: gen })
       });
     } catch (e) {
-      throw new Error(e.name === 'AbortError' ? 'Gemini did not answer within 25 seconds.' : 'Could not reach Gemini.');
+      lastErr = e.name === 'AbortError' ? model + ' did not answer within 18 seconds' : 'could not reach Gemini';
+      continue;
     } finally { clearTimeout(timer); }
-    if (r.status === 404) { lastErr = 'model ' + model + ' not found'; continue; }
+    if (r.status === 404 || r.status === 429 || r.status === 503) { lastErr = model + ' unavailable (' + r.status + ')'; continue; }   // try the next model
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((data.error && data.error.message) || 'Gemini error ' + r.status);
     const out = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
