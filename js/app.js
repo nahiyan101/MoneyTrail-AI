@@ -157,13 +157,16 @@
     btn.disabled = true; btn.textContent = 'Drafting…';
     const old = box.querySelector('.airesult'); if (old) old.remove();
     try {
-      const r = await fetch('api/report', { method: 'POST', headers: { 'content-type': 'application/json' },
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 40000);
+      const r = await fetch('api/report', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ lang: S.lang, case: { id: a.id, type: a.type, primary: a.primary, score: a.score, total: a.total, rule: Engine.explain(a, 'en') },
           transactions: txs.slice(0, 80).map(t => ({ id: t.id, from: t.from, to: t.to, amount: t.amount, time: t.time })) }) });
       const data = await r.json().catch(() => ({ error: r.status === 404 ? 'The AI service is only available on the deployed site.' : 'Unexpected server reply.' }));
       if (!r.ok) throw new Error(data.error || 'Request failed');
       S.ai[a.id + S.lang] = data; box.append(showAI(data));
+      clearTimeout(timer);
     } catch (e) {
+      if (e.name === 'AbortError') e.message = 'No answer within 40 seconds.';
       box.append(h('p', { class: 'warn airesult' }, 'AI note failed: ' + e.message + ' The rule-based reason above still applies.'));
     } finally { btn.disabled = false; btn.textContent = 'Redraft AI note'; }
   }

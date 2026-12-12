@@ -42,11 +42,19 @@ function prompt({ lang, kase, txs }) {
 async function callGemini(text, key) {
   let lastErr = 'no model available';
   for (const model of MODELS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
+    const gen = { temperature: 0.2, responseMimeType: 'application/json' };
+    if (/2\.5-flash/.test(model)) gen.thinkingConfig = { thinkingBudget: 0 };   // faster answers
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', signal: ctl.signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
-    });
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text }] }], generationConfig: gen })
+      });
+    } catch (e) {
+      throw new Error(e.name === 'AbortError' ? 'Gemini did not answer within 25 seconds.' : 'Could not reach Gemini.');
+    } finally { clearTimeout(timer); }
     if (r.status === 404) { lastErr = 'model ' + model + ' not found'; continue; }
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((data.error && data.error.message) || 'Gemini error ' + r.status);
